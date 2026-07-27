@@ -94,6 +94,8 @@ const ui = {
   // Skill panel / network
   sharedOnly: { ja: '複数科目のスキルのみ', en: 'Shared skills only' },
   fullscreen: { ja: '全画面', en: 'Fullscreen' },
+  resetView: { ja: '表示をリセット', en: 'Reset view' },
+  nodesShown: { ja: '件を表示', en: 'shown' },
   exitFullscreen: { ja: '全画面を終了', en: 'Exit fullscreen' },
   moreInfo: { ja: '詳細', en: 'More info' },
   skillNetworkTitle: { ja: 'スキルのつながり', en: 'Skill network' },
@@ -101,8 +103,8 @@ const ui = {
   legendKnowledge: { ja: '知識・トピック', en: 'Knowledge & topics' },
   legendTransferable: { ja: '汎用スキル', en: 'Transferable skills' },
   networkHint: {
-    ja: 'スキルをクリックで詳細、科目をクリックでシラバスへ。',
-    en: 'Click a skill for talking points · click a course to open its syllabus.',
+    ja: 'スキルをクリックで詳細、科目をクリックでシラバスへ。スクロールで拡大・ドラッグで移動。',
+    en: 'Click a skill for talking points · click a course to open its syllabus · scroll to zoom, drag to pan.',
   },
   networkAria: {
     ja: '科目と、そこで身につくスキルのネットワーク',

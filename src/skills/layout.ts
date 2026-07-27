@@ -27,10 +27,17 @@ export function nodeRadius(kind: NodeKind, degree: number): number {
   return Math.min(6 + degree * 2.5, 15);
 }
 
+/** A skill tied to a single course is a leaf: the view leaves it unlabelled
+ *  until you zoom in, so it needs far less clearance than a labelled hub. */
+const isLeaf = (n: { kind: NodeKind; degree: number }) => n.kind !== 'course' && n.degree <= 1;
+
+/** Half of the gap a node wants around it — labels hang below labelled nodes. */
+const clearance = (n: { kind: NodeKind; degree: number }) => (isLeaf(n) ? 7 : 29);
+
 export function layoutNetwork(
   nodes: Omit<LayoutNode, 'x' | 'y'>[],
   edges: LayoutEdge[],
-  iterations = 300,
+  iterations = 350,
 ): LayoutNode[] {
   const placed: LayoutNode[] = [...nodes]
     .sort((a, b) => b.degree - a.degree)
@@ -63,8 +70,7 @@ export function layoutNetwork(
           d2 = dx * dx + dy * dy;
         }
         const d = Math.sqrt(d2);
-        // Labels hang ~14 units below each node, so keep extra clearance.
-        const minGap = a.r + b.r + 58;
+        const minGap = a.r + b.r + clearance(a) + clearance(b);
         const f = Math.min((3400 + minGap * 22) / d2, 22) * step;
         const ux = (dx / d) * f;
         const uy = (dy / d) * f;
@@ -80,14 +86,21 @@ export function layoutNetwork(
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const rest = kind === 'related' ? 170 : a.r + b.r + 74;
+      // Single-course keywords sit as a tight fringe around their course, which
+      // is what makes the clusters legible.
+      const rest =
+        kind === 'related' ? 170 : a.r + b.r + (isLeaf(a) || isLeaf(b) ? 26 : 74);
       const f = (d - rest) * 0.04 * step;
       const ux = (dx / d) * f;
       const uy = (dy / d) * f;
-      a.x += ux;
-      a.y += uy;
-      b.x -= ux;
-      b.y -= uy;
+      // A hub answers to dozens of springs at once; damping each by its degree
+      // stops the big skills from being dragged into one pile at the centroid.
+      const wa = Math.sqrt(Math.max(1, a.degree));
+      const wb = Math.sqrt(Math.max(1, b.degree));
+      a.x += ux / wa;
+      a.y += uy / wa;
+      b.x -= ux / wb;
+      b.y -= uy / wb;
     }
 
     // Mild gravity keeps disconnected clusters on screen.
@@ -97,11 +110,37 @@ export function layoutNetwork(
     }
   }
 
+  // Final pass: hubs are pulled together by dozens of springs at once, so make
+  // sure no two marks are left sitting on top of each other.
+  for (let pass = 0; pass < 24; pass++) {
+    let moved = false;
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        const a = placed[i];
+        const b = placed[j];
+        const want = a.r + b.r + 9;
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+        if (d >= want) continue;
+        const push = (want - d) / 2;
+        const ux = (dx / d) * push;
+        const uy = (dy / d) * push;
+        a.x += ux;
+        a.y += uy;
+        b.x -= ux;
+        b.y -= uy;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+
   return placed;
 }
 
 /** Bounding box with padding, for the SVG viewBox. */
-export function bounds(nodes: LayoutNode[], pad = 70): { x: number; y: number; w: number; h: number } {
+export function bounds(nodes: LayoutNode[], pad = 36): { x: number; y: number; w: number; h: number } {
   if (!nodes.length) return { x: -100, y: -100, w: 200, h: 200 };
   const xs = nodes.map((n) => n.x);
   const ys = nodes.map((n) => n.y);
