@@ -384,7 +384,7 @@ export function SkillNetwork({ courses, graph, selectedSkillId, onSelectSkill, o
 
       <div
         ref={frameRef}
-        className={fullscreen ? 'h-[calc(100vh-11rem)] w-full' : 'h-[600px] w-full'}
+        className={fullscreen ? 'h-[calc(100vh-11rem)] w-full' : 'h-[420px] w-full sm:h-[520px] lg:h-[600px]'}
       >
       <svg
         ref={svgRef}

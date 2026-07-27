@@ -46,11 +46,11 @@ export function ALPointsChart({ al, size = 160 }: Props) {
           </ResponsiveContainer>
         )}
       </div>
-      <ul className="space-y-1 text-sm">
+      <ul className="min-w-0 flex-1 space-y-1 text-sm">
         {KEYS.map((k) => (
           <li key={k} className="flex items-center gap-2">
-            <span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: alColors[k] }} />
-            <span className="text-slate-700 dark:text-slate-200">{t(`al.${k}`)}</span>
+            <span className="inline-block h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: alColors[k] }} />
+            <span className="whitespace-nowrap text-slate-700 dark:text-slate-200">{t(`al.${k}`)}</span>
             <span className="ml-auto tabular-nums font-medium text-slate-800 dark:text-slate-100">
               {al[k]}%
             </span>

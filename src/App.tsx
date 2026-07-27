@@ -246,7 +246,7 @@ export default function App() {
           }}
         />
       ) : view === 'skills' ? (
-        <div className="grid items-start gap-5 xl:grid-cols-[1.7fr_1fr]">
+        <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
           <SkillNetwork
             courses={sorted}
             graph={graph}
@@ -265,14 +265,14 @@ export default function App() {
       ) : (
         <>
           <WorkloadSummary courses={filtered} />
-          <div className="grid items-start gap-5 xl:grid-cols-2">
+          <div className="grid items-start gap-5 lg:grid-cols-2">
             <WeeklySchedule courses={filtered} tags={tags} onSelectCourse={setSelected} />
             <TopSkillsCard onOpen={() => setView('skills')} graphSkills={graph.skills} />
           </div>
           <GroupIndividualTimeline courses={filtered} onSelectCourse={setSelected} />
           <section>
             <h2 className="mb-3 text-lg font-semibold text-slate-800 dark:text-slate-100">{t('courseList')}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
               {filtered.map((c) => (
                 <CourseCard
                   key={c.id}
