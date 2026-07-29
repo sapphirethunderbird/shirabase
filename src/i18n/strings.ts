@@ -87,8 +87,8 @@ const ui = {
   lookupInvalid: { ja: '年度4桁と時間割番号10桁を入力してください。', en: 'Enter a 4-digit year and a 10-digit course number.' },
   lookupNotFound: { ja: 'この授業は見つかりませんでした。', en: 'Course not found.' },
   lookupUnavailable: {
-    ja: '取得できませんでした。開発サーバー以外では番号検索が使えません — PDFをアップロードしてください。',
-    en: 'Lookup unavailable outside the dev server — upload the PDF instead.',
+    ja: 'シラバスサービスに接続できませんでした — PDFをアップロードしてください。',
+    en: "Couldn't reach the syllabus service — upload the PDF instead.",
   },
 
   // Skill panel / network

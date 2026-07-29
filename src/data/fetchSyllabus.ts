@@ -2,9 +2,10 @@ import type { Course } from './types';
 import { extractRows } from '../pdf/extractText';
 import { parseSyllabus } from '../pdf/parseSyllabus';
 
-/** Same-origin path proxied to the 修学支援システム PDF endpoint (see vite.config.ts).
- *  The upstream sends no CORS headers, so a direct browser fetch is impossible. */
-const PROXY_PATH = '/syllabus-pdf';
+/** Same-origin path that hops to the 修学支援システム PDF endpoint, because the
+ *  upstream sends no CORS headers. Served by the Vite proxy in dev
+ *  (see vite.config.ts) and by api/syllabus-pdf.ts on a deployed build. */
+const PROXY_PATH = '/api/syllabus-pdf';
 
 export type LookupError = 'invalid' | 'notFound' | 'unavailable';
 
@@ -17,6 +18,12 @@ export class SyllabusLookupError extends Error {
 
 export const isValidYear = (year: string) => /^\d{4}$/.test(year.trim());
 export const isValidCode = (code: string) => /^\d{10}$/.test(code.trim());
+
+/** Every PDF starts with the bytes `%PDF`. Guards against hosts that serve
+ *  HTML under a permissive content type. */
+const isPdf = (buf: ArrayBuffer) =>
+  buf.byteLength >= 4 &&
+  String.fromCharCode(...new Uint8Array(buf, 0, 4)) === '%PDF';
 
 /** Build the proxied URL for one syllabus PDF. The upstream's Sid parameter
  *  turns out to be optional — year + course code is enough. */
@@ -48,9 +55,12 @@ export async function fetchSyllabus(year: string, code: string): Promise<Course>
   try {
     const res = await fetch(syllabusUrl(year.trim(), code.trim()));
     if (!res.ok) throw new Error(String(res.status));
+    // A host with no proxy answers this path with the SPA's index.html at
+    // HTTP 200, so "it isn't a PDF" is a delivery problem, not a missing course.
+    if (!res.headers.get('content-type')?.includes('application/pdf')) throw new Error('not-pdf');
     buf = await res.arrayBuffer();
+    if (!isPdf(buf)) throw new Error('not-pdf');
   } catch {
-    // No proxy (static deploy) or the network refused the request.
     throw new SyllabusLookupError('unavailable');
   }
 

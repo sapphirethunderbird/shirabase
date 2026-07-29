@@ -7,12 +7,13 @@ export default defineConfig({
   server: {
     proxy: {
       // The university's syllabus PDF endpoint sends no CORS headers, so the
-      // browser can't fetch it directly. Dev only — a static build has no proxy
-      // and the app falls back to "upload the PDF instead".
-      '/syllabus-pdf': {
+      // browser can't fetch it directly. This mirrors api/syllabus-pdf.ts, which
+      // serves the same path on a deployed build. Note that dev talks to the
+      // upstream directly — run `vercel dev` to exercise the function itself.
+      '/api/syllabus-pdf': {
         target: 'https://www.kyoumu.jimu.yamaguchi-u.ac.jp',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/syllabus-pdf/, '/portal/Pdf/Pdf.aspx'),
+        rewrite: (path) => path.replace(/^\/api\/syllabus-pdf/, '/portal/Pdf/Pdf.aspx'),
       },
     },
   },

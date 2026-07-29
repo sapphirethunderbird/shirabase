@@ -92,12 +92,15 @@ Click **Load sample (HCI)** in the app to try it with the bundled
   `STEAM関連科目` on デザイン演習 and STEAM総論, and nothing on the rest. The app
   shows the parsed value when there is one, and otherwise lets you tag each
   course 必修/選択/自由 yourself; tags live in `localStorage` beside the courses.
-- **Fetch by course number needs a proxy.** The portal's PDF endpoint
+- **Fetch by course number goes through a proxy.** The portal's PDF endpoint
   (`/portal/Pdf/Pdf.aspx?…lct_year=…&lct_cd=…`) needs no login and ignores its
   `Sid` parameter, but sends no CORS headers, so the browser cannot call it
-  directly. `vite.config.ts` proxies `/syllabus-pdf` to it in **dev only** — in a
-  static production build the lookup fails and the UI says to upload the PDF
-  instead. An unknown course code returns HTTP 200 with a stub PDF, so
-  not-found is detected from the parsed content.
+  directly. The client always fetches `/api/syllabus-pdf`, which is served by
+  `vite.config.ts`'s proxy in dev and by the `api/syllabus-pdf.ts` serverless
+  function on Vercel. Dev talks to the upstream directly, so run `vercel dev` to
+  exercise the function itself; `npm run preview` runs the Vite proxy too. If the
+  response isn't a PDF the lookup reports "couldn't reach the syllabus service"
+  and falls back to upload. An unknown course code returns HTTP 200 with a stub
+  PDF, so not-found is detected from the parsed content.
 - Courses are cached under `syllabus-dashboard.courses.v2`; a `v1` cache is
   migrated on load.
