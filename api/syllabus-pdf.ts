@@ -14,7 +14,12 @@ const ALLOWED_DETAIL = '/portal/Public/SyllabusV2/DetailMain.aspx';
 const error = (status: number, message: string) =>
   new Response(message, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
-export default async function handler(req: Request): Promise<Response> {
+/** Exported as an object with a `fetch` method, not a bare default function —
+ *  Vercel reads a bare default function as the Node-style `(req, res)` handler
+ *  and would hand us an IncomingMessage instead of a Request. */
+export default { fetch: handleRequest };
+
+export async function handleRequest(req: Request): Promise<Response> {
   if (req.method !== 'GET') return error(405, 'Method not allowed');
 
   const query = new URL(req.url).searchParams;
