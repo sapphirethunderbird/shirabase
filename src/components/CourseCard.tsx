@@ -1,6 +1,6 @@
 import type { Course } from '../data/types';
 import { modeCounts, needsTextbook } from '../data/aggregate';
-import { workModeColors } from '../data/labels';
+import { editionLabels, fieldLabels, workModeColors } from '../data/labels';
 import { useLang } from '../i18n/lang';
 import { RequirementSelect } from './RequirementSelect';
 import type { Requirement } from '../data/store';
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function CourseCard({ course, requirement, onSetRequirement, onOpen, onRemove }: Props) {
-  const { t, lang, courseTitle } = useLang();
+  const { t, lang, pick, courseTitle } = useLang();
   const counts = modeCounts([course]);
   const group = counts.group + counts.discussion;
   const secondaryTitle = lang === 'en' ? course.titleJa : course.titleEn;
@@ -43,6 +43,14 @@ export function CourseCard({ course, requirement, onSetRequirement, onOpen, onRe
 
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <RequirementSelect course={course} value={requirement} onChange={onSetRequirement} />
+        {course.edition && (
+          <span
+            title={pick(fieldLabels.edition)}
+            className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+          >
+            {editionLabels[course.edition]}
+          </span>
+        )}
         {needsTextbook(course) && (
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
             📕 {t('needsTextbook')}

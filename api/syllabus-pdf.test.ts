@@ -77,4 +77,15 @@ describe('handleRequest', () => {
     expect(called.startsWith('https://www.kyoumu.jimu.yamaguchi-u.ac.jp/portal/Pdf/Pdf.aspx?')).toBe(true);
     expect(new URLSearchParams(called.split('?')[1]).get('Url')).toBe(DETAIL);
   });
+
+  // The function is language-agnostic on purpose: je_cd rides along in the Url
+  // parameter, so the English edition needs no server-side change.
+  it('forwards the English edition (je_cd=2) unchanged', async () => {
+    upstreamReturns(200, 'application/pdf', '%PDF-1.4 ok');
+    const english = DETAIL.replace('je_cd=1', 'je_cd=2');
+    await handleRequest(request(english));
+
+    const called = String(vi.mocked(fetch).mock.calls[0][0]);
+    expect(new URLSearchParams(called.split('?')[1]).get('Url')).toBe(english);
+  });
 });

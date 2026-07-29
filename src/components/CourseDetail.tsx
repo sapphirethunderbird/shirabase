@@ -1,5 +1,5 @@
 import type { Course } from '../data/types';
-import { fieldLabels, workModeColors } from '../data/labels';
+import { editionLabels, fieldLabels, workModeColors } from '../data/labels';
 import { useLang } from '../i18n/lang';
 import { ALPointsChart } from './ALPointsChart';
 import { Legend } from './Legend';
@@ -66,6 +66,8 @@ export function CourseDetail({ course, requirement, onSetRequirement, onBack, on
           <Field k="schedule" value={course.schedule} />
           <Field k="credits" value={String(course.credits)} />
           <Field k="language" value={course.language} />
+          {/* Which je_cd edition we read — not the same as 使用言語 above. */}
+          <Field k="edition" value={course.edition ? editionLabels[course.edition] : ''} />
           <Field k="targetYear" value={course.targetYear} />
           <Field k="instructor" value={course.instructor} />
           <Field k="contact" value={course.contact} />

@@ -44,6 +44,9 @@ export interface TextbookRef {
   isbn: string;
 }
 
+/** Which language edition of a syllabus — the upstream's je_cd (1 = ja, 2 = en). */
+export type Edition = 'ja' | 'en';
+
 export interface Course {
   id: string; // 時間割番号 (timetable no.) as stable key
   year: string; // 開講年度
@@ -71,6 +74,10 @@ export interface Course {
   related: string[]; // 関連科目
   contact: string; // 連絡先
   officeHours: string; // オフィスアワー
+  /** Which je_cd edition this record was fetched from. Undefined for uploaded
+   *  PDFs, where there is nothing to read it off. Distinct from `language`,
+   *  which is the 使用言語 the class is *taught* in. */
+  edition?: Edition;
   /** Sections that failed to parse cleanly — surfaced in the UI. */
   parseWarnings: string[];
 }

@@ -84,8 +84,21 @@ const ui = {
   lookupYear: { ja: '年度', en: 'Year' },
   lookupCode: { ja: '時間割番号（10桁）', en: 'Course number (10 digits)' },
   lookupSubmit: { ja: '取得', en: 'Fetch' },
+  lookupEdition: { ja: 'シラバス言語', en: 'Syllabus language' },
   lookupInvalid: { ja: '年度4桁と時間割番号10桁を入力してください。', en: 'Enter a 4-digit year and a 10-digit course number.' },
   lookupNotFound: { ja: 'この授業は見つかりませんでした。', en: 'Course not found.' },
+  lookupNoSyllabus: {
+    ja: 'この授業のシラバスは日本語・英語のいずれでも登録されていません。',
+    en: 'No syllabus is registered for this course in either language.',
+  },
+  lookupFellBackToJa: {
+    ja: '英語版は未登録のため、日本語版を取得しました。',
+    en: "The English edition isn't registered — loaded the Japanese one.",
+  },
+  lookupFellBackToEn: {
+    ja: '日本語版は未登録のため、英語版を取得しました。',
+    en: "The Japanese edition isn't registered — loaded the English one.",
+  },
   lookupUnavailable: {
     ja: 'シラバスサービスに接続できませんでした — PDFをアップロードしてください。',
     en: "Couldn't reach the syllabus service — upload the PDF instead.",

@@ -1,4 +1,7 @@
-import type { WorkMode } from './types';
+import type { Edition, WorkMode } from './types';
+
+/** Short badge text for the je_cd edition a course was fetched from. */
+export const editionLabels: Record<Edition, string> = { ja: 'JP', en: 'EN' };
 
 /** Bilingual UI labels. Japanese values from the PDF stay as source of truth;
  *  these provide English labels for the interface. */
@@ -9,6 +12,7 @@ export const fieldLabels: Record<string, { ja: string; en: string }> = {
   schedule: { ja: '曜日時限', en: 'Day / Period' },
   credits: { ja: '単位数', en: 'Credits' },
   language: { ja: '使用言語', en: 'Language' },
+  edition: { ja: 'シラバス版', en: 'Syllabus edition' },
   instructor: { ja: '担当教員', en: 'Instructor' },
   targetYear: { ja: '対象年次', en: 'Target Year' },
   overview: { ja: '授業の目的と概要', en: 'Purpose & Overview' },
