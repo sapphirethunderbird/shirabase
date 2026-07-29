@@ -305,11 +305,26 @@ function parseWeeks(rows: Row[]): WeekPlan[] {
 
 // ---- AL points ----------------------------------------------------------
 
+/** A share in the AL summary line: a number, or a dash run meaning "none".
+ *  Requiring digits for all four would throw away A, B and D over one 「C: --%」. */
+const AL_SHARE = String.raw`(\d+|[-‐‑–—―ー]+)`;
+const AL_SUMMARY = new RegExp(
+  ['A', 'B', 'C', 'D'].map((k) => `${k}[:：]\\s*${AL_SHARE}\\s*%`).join('.*?'),
+  's',
+);
+
+const alShare = (raw: string) => (/^\d+$/.test(raw) ? Number(raw) : 0);
+
 /** Older templates print a summary line 「A：20% B：20% …」. */
 function parseALSummary(text: string): ALPoints | null {
-  const m = text.match(/A[:：]\s*(\d+)\s*%.*?B[:：]\s*(\d+)\s*%.*?C[:：]\s*(\d+)\s*%.*?D[:：]\s*(\d+)\s*%/s);
+  const m = text.match(AL_SUMMARY);
   if (!m) return null;
-  return { group: Number(m[1]), discussion: Number(m[2]), fieldwork: Number(m[3]), presentation: Number(m[4]) };
+  return {
+    group: alShare(m[1]),
+    discussion: alShare(m[2]),
+    fieldwork: alShare(m[3]),
+    presentation: alShare(m[4]),
+  };
 }
 
 /** Share of class time a 多/中/少 mark stands for (midpoints of the template's bands). */
@@ -529,11 +544,12 @@ export function parseSyllabus(rows: Row[]): Course {
 
   const planText = planSection ? planSection.rows.map((r) => r.text).join('\n') : '';
   const hasWeekMarks = weeks.some((w) => w.alMarks);
-  const al = parseALSummary(planText) ?? alFromWeeks(weeks);
+  const alSummary = parseALSummary(planText);
+  const al = alSummary ?? alFromWeeks(weeks);
   const hasAL = al.group || al.discussion || al.fieldwork || al.presentation;
-  // Only warn when the AL info failed to parse — a table of blank marks is a
-  // legitimate "no active learning" course, not a parse failure.
-  if (!hasAL && !hasWeekMarks) warnings.push('al');
+  // Only warn when the AL info failed to parse — an all-「--%」 summary or a table
+  // of blank marks is a legitimate "no active learning" course, not a failure.
+  if (!alSummary && !hasAL && !hasWeekMarks) warnings.push('al');
 
   const gradingRows = sections.find((s) => s.title === '成績評価法')?.rows ?? [];
   const grading = parseGradingTable(gradingRows);

@@ -121,6 +121,14 @@ describe.skipIf(!existsSync(SAMPLES_DIR))('sample PDFs (2023–2024 templates)',
     expect(needsTextbook(c)).toBe(false);
   });
 
+  // 「A: 10% B: 10% C: 80% D: --%」 — a dash means zero for that column only.
+  // Requiring digits for all four used to discard A, B and C along with D.
+  it('reads an AL summary line where one share is written as --%', async () => {
+    const c = await parse('2026_STEAM総論.pdf');
+    expect(c.al).toEqual({ group: 10, discussion: 10, fieldwork: 80, presentation: 0 });
+    expect(c.parseWarnings).not.toContain('al');
+  });
+
   it('builds a connected skill graph from all four samples', async () => {
     const courses = await Promise.all(
       [
