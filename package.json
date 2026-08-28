@@ -8,10 +8,16 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:env": "vite-node scripts/check-env.ts",
+    "ingest": "vite-node scripts/ingest.ts",
+    "search": "vite-node scripts/search.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "@supabase/supabase-js": "^2.112.4",
     "@vercel/analytics": "^2.0.1",
+    "dotenv": "^17.4.2",
     "pdfjs-dist": "^4.7.76",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

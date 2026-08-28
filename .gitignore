@@ -3,3 +3,12 @@ dist
 *.tsbuildinfo
 *.local
 .DS_Store
+
+# Secrets. The Supabase service-role key bypasses RLS entirely, so a committed
+# .env hands anyone with repo access full read/write on every user's data.
+.env
+.env.*
+!.env.example
+
+# Cached model weights and crawled PDFs — large, and re-fetchable.
+.cache
